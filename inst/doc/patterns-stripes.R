@@ -3,7 +3,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   dev = "ragg_png",
-  fig.width = 7, 
+  fig.width = 7,
   fig.height = 4
 )
 
@@ -33,9 +33,11 @@ ggplot(df, aes(trt, outcome)) +
 
 ## ----mixing, fig.cap="", fig.alt="A plot with both a 'stripe' pattern and a 'wave' pattern."----
 ggplot(df, aes(trt, outcome)) +
-  geom_col_pattern(aes(fill=trt, pattern=trt, pattern_type=trt),colour='black') + 
+  geom_col_pattern(aes(fill=trt, pattern=trt, pattern_type=trt),
+                   colour='black', pattern_key_scale_factor=0.5,
+                   pattern_spacing=0.7, pattern_frequency=0.7, pattern_units='cm') +
   theme_bw() +
-  labs(title = "Use 'stripe' and 'wave' patterns") + 
+  labs(title = "Use 'stripe' and 'wave' patterns") +
   theme(legend.key.size = unit(1.5, 'cm')) +
   scale_pattern_manual(values=c('stripe', 'wave', 'wave')) +
   scale_pattern_type_manual(values=c(NA, 'triangle', 'sine'))
@@ -44,11 +46,11 @@ ggplot(df, aes(trt, outcome)) +
 ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(fill=trt, pattern=trt),
-    colour          = 'black', 
+    colour          = 'black',
     pattern_density = 0.5
   ) +
   theme_bw() +
-  labs(title = "Fixed density of 0.5 (50% of the fill area)") + 
+  labs(title = "Fixed density of 0.5 (50% of the fill area)") +
   scale_pattern_manual(values=c('stripe', 'crosshatch', 'weave')) +
   theme(legend.key.size = unit(1.5, 'cm'))
 
@@ -57,13 +59,13 @@ ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(pattern_fill2=trt, pattern_type=trt),
     pattern = 'weave',
-    colour          = 'black', 
+    colour          = 'black',
     pattern_density = 1.0,
     pattern_fill = 'grey',
     pattern_key_scale_factor = 0.5,
   ) +
   theme_bw() +
-  labs(title = "Some 'weave' types") + 
+  labs(title = "Some 'weave' types") +
   scale_pattern_type_manual(values=c('plain', 'twill', 'satin')) +
   theme(legend.key.size = unit(1.5, 'cm'))
 
@@ -71,45 +73,45 @@ ggplot(df, aes(trt, outcome)) +
 ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(fill = trt, pattern_density = trt),
-    colour          = 'black', 
+    colour          = 'black',
     pattern         = 'stripe'
   ) +
   theme_bw() +
-  labs(title = "Aesthetic Mapping of 'trt' to Density") + 
+  labs(title = "Aesthetic Mapping of 'trt' to Density") +
   theme(legend.key.size = unit(1.5, 'cm'))
 
 ## ----density3, fig.cap="", fig.alt="Example plot from using the density aesthetic as a mapped aesthetic with manual scale."----
 ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(fill = trt, pattern_density = trt),
-    colour          = 'black', 
+    colour          = 'black',
     pattern         = 'stripe'
   ) +
   theme_bw() +
-  labs(title = "Aesthetic Mapping of 'trt' to Density") + 
-  theme(legend.key.size = unit(1.5, 'cm')) + 
+  labs(title = "Aesthetic Mapping of 'trt' to Density") +
+  theme(legend.key.size = unit(1.5, 'cm')) +
   scale_pattern_density_manual(values = c(a = 0.1, b=0.3, c=0.5))
 
 ## ----spacing, fig.cap="", fig.alt="Example plot from using the spacing aesthetic as a mapped aesthetic."----
 ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(fill = trt, pattern_spacing = trt),
-    colour          = 'black', 
+    colour          = 'black',
     pattern         = 'stripe'
   ) +
   theme_bw() +
-  labs(title = "Aesthetic Mapping of 'trt' to Spacing") + 
+  labs(title = "Aesthetic Mapping of 'trt' to Spacing") +
   theme(legend.key.size = unit(1.5, 'cm'))
 
 ## ----fill, fig.cap="", fig.alt="Example plot from using the fill aesthetic as a mapped aesthetic."----
 ggplot(df, aes(trt, outcome)) +
   geom_col_pattern(
     aes(fill = trt, pattern_fill = trt),
-    colour          = 'black', 
+    colour          = 'black',
     pattern         = 'stripe'
   ) +
   theme_bw() +
-  labs(title = "Aesthetic Mapping of 'trt' to Pattern Fill") + 
-  scale_pattern_fill_viridis_d() + 
+  labs(title = "Aesthetic Mapping of 'trt' to Pattern Fill") +
+  scale_pattern_fill_viridis_d() +
   theme(legend.key.size = unit(1.5, 'cm'))
 
