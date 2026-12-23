@@ -40,7 +40,7 @@ ggplot(df, aes(trt, outcome)) +
   labs(title = "Use 'stripe' and 'wave' patterns") +
   theme(legend.key.size = unit(1.5, 'cm')) +
   scale_pattern_manual(values=c('stripe', 'wave', 'wave')) +
-  scale_pattern_type_manual(values=c(NA, 'triangle', 'sine'))
+  scale_pattern_type_manual(values=c(NA, 'indented', 'wavy'))
 
 ## ----density, fig.cap="", fig.alt="A plot with the density of striping increased to 50% of fill area"----
 ggplot(df, aes(trt, outcome)) +

@@ -24,8 +24,8 @@ x,  y,  id
 knitr::kable(x, caption = "example data in 'polygon_df' format")
 
 ## ----eval = FALSE-------------------------------------------------------------
-# options(ggpattern_array_funcs    = list(your_pattern_name = your_pattern_function))
-# options(ggpattern_geometry_funcs = list(your_pattern_name = your_pattern_function))
+# gridpattern::register_pattern("your_pattern_name", your_geometry_pattern_function)
+# gridpattern::register_pattern("your_pattern_name", your_array_pattern_function, kind = "array")
 
 ## -----------------------------------------------------------------------------
 tiling3_pattern <- function(params, boundary_df, aspect_ratio, legend = FALSE) {
@@ -49,7 +49,7 @@ tiling3_pattern <- function(params, boundary_df, aspect_ratio, legend = FALSE) {
 
 
 ## -----------------------------------------------------------------------------
-options(ggpattern_geometry_funcs = list(tiling3 = tiling3_pattern))
+gridpattern::register_pattern("tiling3", tiling3_pattern)
 
 ## ----tiling3_pattern, fig.alt = "ggplot2 plot using a custom polygon tiling pattern fill."----
 df <- data.frame(trt = c("a", "b", "c"), outcome = c(2.3, 1.9, 3.2))

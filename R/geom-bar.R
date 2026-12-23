@@ -2,6 +2,22 @@
 #'
 #' Geom ggproto objects that could be extended to create a new geom.
 #'
+#' @details
+#' Each of these extends a `{ggplot2}` geom, either directly (e.g. `GeomRectPattern` extends [ggplot2::GeomRect])
+#' or through another of these (e.g. `GeomColPattern` extends `GeomBarPattern` which extends `GeomRectPattern`),
+#' and uses the methods (e.g. the draw method) of the `{ggplot2}` that is loaded.
+#'
+#' However, a few things are copied from `{ggplot2}` when `{ggpattern}` is installed:
+#'
+#' * The default aesthetics of `GeomDotplotPattern`, `GeomHexPattern`, `GeomPointPattern`, and `GeomSfPattern`
+#'   are those of their `{ggplot2}` geom (plus the pattern aesthetics).
+#' * The arguments of the `geom_*_pattern()` functions made by [ggplot2::make_constructor()]
+#'   (e.g. [geom_hex_pattern()]) are those of the geom and stat's parameters.
+#'
+#' So after upgrading `{ggplot2}` you can reinstall `{ggpattern}` from source
+#' (e.g. `install.packages("ggpattern", type = "source")`) to pick up any new default aesthetics or arguments
+#' (a binary package has those of the `{ggplot2}` it was built with).
+#'
 #' @seealso [ggplot2::Geom]
 #'
 #' @name ggpattern-ggproto
@@ -23,11 +39,11 @@ GeomBarPattern <- ggproto(
 
   default_aes = aes(!!!GeomRectPattern$default_aes, width = 0.9),
 
-  setup_params = GeomBar$setup_params,
+  setup_params = function(self, data, params) ggproto_parent(GeomBar, self)$setup_params(data, params),
 
   extra_params = c("just", "na.rm", "orientation"),
 
-  setup_data = GeomBar$setup_data,
+  setup_data = function(self, data, params) ggproto_parent(GeomBar, self)$setup_data(data, params),
 
   rename_size = FALSE
 )

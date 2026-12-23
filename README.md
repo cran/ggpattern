@@ -20,6 +20,7 @@ probably the best way to get started.
 ## Feature Summary
 
 * Custom versions of (almost) all the **geoms** from ggplot2 which have a region which can be filled.
+* `with_pattern()`, `make_geom_pattern()`, and `make_GeomPattern()` to fill the areas of **other geoms** (e.g. from ggplot2 extension packages) with patterns.
 * A suite of **aesthetics** for controlling the pattern appearance (e.g. `pattern_alpha`) 
 * The ability to include **user-defined patterns** 
 
@@ -109,28 +110,45 @@ See the vignette galleries for examples of all the available geoms filled with
 [geometry-based patterns](https://trevorldavis.com/R/ggpattern/dev/articles/geom-gallery-geometry.html) and 
 [image-based/array-based patterns](https://trevorldavis.com/R/ggpattern/dev/articles/geom-gallery-array.html).
 
+Geoms without a `geom_*_pattern()` function (including many from ggplot2 extension packages)
+can usually be filled with patterns too:
+wrap the layer in `with_pattern()` e.g. `with_pattern(geom_smooth(), pattern = "crosshatch")`
+or make a reusable `geom_*_pattern()` function with `make_geom_pattern()` e.g. `make_geom_pattern(geom_smooth)`.
+See the [developing pattern geoms](https://trevorldavis.com/R/ggpattern/dev/articles/developing-pattern-geoms.html) vignette.
+
 
 <details>
 <summary> <span style="color: blue;"> Click to show/hide list of supported geoms </span> </summary>
 
 
-| ggplot2        | ggpattern                     |
-|----------------|-------------------------------|
-| geom_area      | geom_area_pattern             |
-| geom_bar       | geom_bar_pattern              |
-| geom_bin2d     | geom_bin2d_pattern            |
-| geom_boxplot   | geom_boxplot_pattern          |
-| geom_col       | geom_col_pattern              |
-| geom_crossbar  | geom_crossbar_pattern         |
-| geom_density   | geom_density_pattern          |
-| geom_histogram | geom_histogram_pattern        |
-| geom_map       | geom_map_pattern              |
-| geom_polygon   | geom_polygon_pattern          |
-| geom_rect      | geom_rect_pattern             |
-| geom_ribbon    | geom_ribbon_pattern           |
-| geom_sf        | geom_sf_pattern               |
-| geom_tile      | geom_tile_pattern             |
-| geom_violin    | geom_violin_pattern           |
+
+
+|ggplot2                |ggpattern                      |
+|:----------------------|:------------------------------|
+|geom_area              |geom_area_pattern              |
+|geom_bar               |geom_bar_pattern               |
+|geom_bin_2d            |geom_bin_2d_pattern            |
+|geom_bin2d             |geom_bin2d_pattern             |
+|geom_boxplot           |geom_boxplot_pattern           |
+|geom_col               |geom_col_pattern               |
+|geom_contour_filled    |geom_contour_filled_pattern    |
+|geom_crossbar          |geom_crossbar_pattern          |
+|geom_density           |geom_density_pattern           |
+|geom_density_2d_filled |geom_density_2d_filled_pattern |
+|geom_density2d_filled  |geom_density2d_filled_pattern  |
+|geom_dotplot           |geom_dotplot_pattern           |
+|geom_hex               |geom_hex_pattern               |
+|geom_histogram         |geom_histogram_pattern         |
+|geom_map               |geom_map_pattern               |
+|geom_point             |geom_point_pattern             |
+|geom_polygon           |geom_polygon_pattern           |
+|geom_rect              |geom_rect_pattern              |
+|geom_ribbon            |geom_ribbon_pattern            |
+|geom_sf                |geom_sf_pattern                |
+|geom_tile              |geom_tile_pattern              |
+|geom_violin            |geom_violin_pattern            |
+
+
 
 </details>
 
@@ -147,39 +165,45 @@ for which aesthetics it uses, or see the first vignette on developing user-defin
 patterns for a [table of aesthetic use by pattern](https://trevorldavis.com/R/ggpattern/dev/articles/developing-patterns.html#aes-by-pattern),
 or see the individual vignettes for each pattern.
 
+A default of "pattern (x)" means the aesthetic is unset by default (internally `NaN`)
+so the pattern's own default applies, which for most patterns is `{gridpattern}`'s generic default `x`
+(see the documentation of the corresponding `gridpattern::grid.pattern_<name>()` function).
+
 <details>
 <summary> <span style="color: blue;"> Click to show/hide list of new aesthetics </span> </summary>
 
 | aesthetic                | description                                   | default    | possible values                    |
 |--------------------------|-----------------------------------------------|------------|------------------------------------|
 | `pattern`                  | Name of the pattern to draw                   | 'stripe'   | stripe, crosshatch, circle, image, placeholder, magick, gradient, plasma        |
-| `pattern_type`             | Generic control option                        | NA         | pattern-dependent                  |
-| `pattern_subtype`          | Generic control option                        | NA         | pattern-dependent                  |
-| `pattern_alpha`            | Alpha                                         | 1          | value in range [0, 1] (npc units)  |
-| `pattern_linetype`         | Stroke linetype                               | 1          | linetype                           |
-| `pattern_size`             | Stroke linewidth                              | 1          | linewidth                          |
-| `pattern_shape`            | Plotting shape                                | 1          | shapes                             |
-| `pattern_colour`           | Stroke colour                                 | 'grey20'   | colour                             |
-| `pattern_fill`             | Fill colour                                   | 'grey80'   | colour                             |
-| `pattern_fill2`            | Second fill colour                            | '#4169E1'  | colour                             |
-| `pattern_angle`            | Rotation angle                                | 30         | angle in degrees                   |
-| `pattern_density`          | Approx. fraction of area the pattern fills    | 0.2        | value in range [0, 1] (fraction)   |
-| `pattern_spacing`          | Spacing between repetitions of pattern        | 0.05       | value in range [0, 1] (npc units)  |
-| `pattern_xoffset`          | Shift pattern along x axis                    | 0          | value in range [0, 1] (npc units)  |
-| `pattern_yoffset`          | Shift pattern along y axis                    | 0          | value in range [0, 1] (npc units)  |
-| `pattern_aspect_ratio`     | Aspect ratio adjustment                       | NA         | usual range [0.01, 10]             |
+| `pattern_type`             | Generic control option                        | pattern (NA) | pattern-dependent                  |
+| `pattern_subtype`          | Generic control option                        | pattern (NA) | pattern-dependent                  |
+| `pattern_alpha`            | Alpha                                         | pattern (NA) | value in range [0, 1]              |
+| `pattern_linetype`         | Stroke linetype                               | pattern (1) | linetype                           |
+| `pattern_linewidth`        | Stroke linewidth                              | pattern (0.5) | linewidth                          |
+| `pattern_size`             | Fontsize (or legacy stroke linewidth)         | pattern (0.5) | fontsize (or linewidth)            |
+| `pattern_shape`            | Plotting shape                                | pattern (1) | shapes                             |
+| `pattern_colour`           | Stroke colour                                 | pattern ('grey20') | colour                             |
+| `pattern_fill`             | Fill colour                                   | pattern ('grey80') | colour                             |
+| `pattern_fill2`            | Second fill colour                            | pattern ('#4169E1') | colour                             |
+| `pattern_angle`            | Rotation angle                                | pattern (30) | angle in degrees                   |
+| `pattern_density`          | Approx. fraction of area the pattern fills    | pattern (0.2) | value in range [0, 1] (fraction)   |
+| `pattern_spacing`          | Spacing between repetitions of pattern        | pattern (0.05) | value in `pattern_units` grid units |
+| `pattern_xoffset`          | Shift pattern along x axis                    | pattern (0) | value in `pattern_units` grid units |
+| `pattern_yoffset`          | Shift pattern along y axis                    | pattern (0) | value in `pattern_units` grid units |
+| `pattern_units`            | Pattern grid unit                             | pattern ('snpc') | `grid::unit()` unit i.e. 'snpc', 'cm', and 'inches' (not 'npc', 'native', or 'null') |
+| `pattern_aspect_ratio`     | Aspect ratio adjustment                       | plot / key aspect ratio | usual range [0.01, 10]             |
 | `pattern_key_scale_factor` | Scale factor for pattern in legend            | 1          |                                    |
-| `pattern_filename`         | Image filename/URL                            | ''         | Filename/URL                       |
-| `pattern_gravity`          | Image placement                               | 'center'   | `ggpattern::magick_gravity_names`  |
-| `pattern_filter`           | Image scaling filter                          | 'lanczos'  | `ggpattern::magick_filter_names`   |
-| `pattern_scale`            | Scale                                         | 1          | Multiplier                         |
-| `pattern_orientation`      | Orientation                                   | 'vertical' | 'vertical', 'horizontal', 'radial' |
-| `pattern_phase`            | Phase                                         | 0          |                                    |
-| `pattern_frequency`        | Frequency                                     | 0.1        |                                    |
-| `pattern_option_1 - 5`     | Generic options for expansion                 | 0          |                                    |
-| `pattern_grid`             | Grid type                                     | 'square'   | 'square', 'hex', 'hex\_circle'     |
-| `pattern_res`              | Pattern resolution (pixels per inch)          | NA         | Resolution                         |
-| `pattern_rot`              | Shape rotation angle (within pattern)         | 0          | angle in degrees                   |
+| `pattern_filename`         | Image filename/URL                            | pattern ('') | Filename/URL                       |
+| `pattern_gravity`          | Image placement                               | pattern ('center') | `magick::gravity_types()`          |
+| `pattern_filter`           | Image scaling filter                          | pattern ('lanczos') | `magick::filter_types()`           |
+| `pattern_scale`            | Scale                                         | pattern (1) | Multiplier                         |
+| `pattern_orientation`      | Orientation                                   | pattern ('vertical') | 'vertical', 'horizontal', 'radial' |
+| `pattern_phase`            | Phase                                         | pattern (0) |                                    |
+| `pattern_frequency`        | Frequency                                     | pattern (0.1) |                                    |
+| `pattern_option_1 - 5`     | Generic options for expansion                 | pattern (0) |                                    |
+| `pattern_grid`             | Grid type                                     | pattern ('square') | 'square', 'hex', 'hex\_circle'     |
+| `pattern_res`              | Pattern resolution (pixels per inch)          | ≈ device resolution | Resolution                         |
+| `pattern_rot`              | Shape rotation angle (within pattern)         | pattern (0) | angle in degrees                   |
 
 </summary>
 </details>
@@ -188,6 +212,7 @@ or see the individual vignettes for each pattern.
 
 Users can write their own pattern functions and ask `ggpattern` to use them, 
 without having to include the pattern in the package.
+Register them with `gridpattern::register_pattern()`.
 
 See the vignette on developing patterns: [`vignette("developing-patterns", package = "ggpattern")`](https://trevorldavis.com/R/ggpattern/dev/articles/developing-patterns.html).
 
@@ -207,6 +232,7 @@ See the vignette on developing patterns: [`vignette("developing-patterns", packa
 * [Patterns 'image' and 'placeholder' - Parameters and Examples](https://trevorldavis.com/R/ggpattern/dev/articles/patterns-image.html): `vignette("patterns-image", package = "ggpattern")`
 * [Patterns 'magick' and 'polygon_tiling' - Parameters and Examples](https://trevorldavis.com/R/ggpattern/dev/articles/patterns-tilings.html): `vignette("patterns-tilings", package = "ggpattern")`
 * [Patterns 'stripe', 'wave', 'crosshatch', 'weave' - Parameters and Examples](https://trevorldavis.com/R/ggpattern/dev/articles/patterns-stripes.html): `vignette("patterns-stripes", package = "ggpattern")`
+* [Other {gridpattern} Patterns - Parameters and Examples](https://trevorldavis.com/R/ggpattern/dev/articles/patterns-other.html): `vignette("patterns-other", package = "ggpattern")`
 
 * [Parameters for Geometry-based Patterns](https://trevorldavis.com/R/ggpattern/dev/articles/geometry-based-pattern-parameters.html): `vignette("geometry-based-pattern-parameters", package = "ggpattern")`
 
@@ -214,17 +240,17 @@ See the vignette on developing patterns: [`vignette("developing-patterns", packa
 
 * [Developing Patterns](https://trevorldavis.com/R/ggpattern/dev/articles/developing-patterns.html): `vignette("developing-patterns", package = "ggpattern")`
 
+#### Developing your own pattern geom
+
+* [Developing Pattern Geoms](https://trevorldavis.com/R/ggpattern/dev/articles/developing-pattern-geoms.html): `vignette("developing-pattern-geoms", package = "ggpattern")`
+
 #### Other examples
 
 * [Animating Patterns with `{gganimate}`](https://trevorldavis.com/R/ggpattern/dev/articles/gganimate.html): `vignette("gganimate", package = "ggpattern")`
-* [Creating the Logo in R](https://trevorldavis.com/R/ggpattern/dev/articles/create-logo.html): `vignette("create-logo", package = "ggpattern")`
 
 # Limitations
 
-* Use `pattern_aspect_ratio` to override the internal aspect ratio calculation.
-* Legend rendering for patterns is still not great.
-    * Use `pattern_key_scale_factor` to adjust legend appearance.
-* The Rstudio output device can be quite slow for plots with lots of patterns. It is
-  often faster to save directly to PNG or PDF and view that.
-* Self intersecting geometry can be an issue.  
-* Non-linear coordinate systems have not been tested.
+* Legend keys draw a zoomed-in version of the pattern.
+  Use `pattern_key_scale_factor` to adjust the zoom.
+* The RStudio graphics device may be slow for plots with patterns.
+  It may be faster to render directly to PNG or PDF and view that.
